@@ -1,0 +1,15 @@
+{
+	"name": "adfcicdivandev",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Enabled",
+			"editable": true
+		}
+	},
+	"location": "eastus",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "917f72cd-1ec7-4f6a-ae6b-7b766eeb7a67",
+		"tenantId": "74c126f5-c8b8-45cc-82b2-dad50260050e"
+	}
+}
