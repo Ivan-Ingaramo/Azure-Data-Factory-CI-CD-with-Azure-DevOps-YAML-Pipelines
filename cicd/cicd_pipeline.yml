@@ -1,2 +1,26 @@
 trigger:
 - mainn
+
+pool:
+  vmImage: "ubuntu-latest"
+
+# Cargamos las variables en la parte de Stages
+stages:
+- stage: BuildARMTemplate
+  displayName: "Build ARM Template"
+
+# Cargamos las variables de entorno que creamos en Library
+- variables:
+  group: groupdev
+
+# Ejecutamos el job (archivo que creamos para la parte de CI)
+jobs:
+- job: BuildARM
+  displayName: "Build ARM"
+  steps:
+  - template: ci_build.yml
+    parameters:
+      DataFactory: $(DataFactory)
+      ResourceGroup: $(ResourceGroup)
+      SubscriptionId: $(SubscriptionId)
+    
