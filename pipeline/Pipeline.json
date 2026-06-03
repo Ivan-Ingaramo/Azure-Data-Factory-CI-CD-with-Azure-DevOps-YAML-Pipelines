@@ -110,7 +110,13 @@
 							"outputs": [
 								{
 									"referenceName": "ds_sink",
-									"type": "DatasetReference"
+									"type": "DatasetReference",
+									"parameters": {
+										"file": {
+											"value": "@item().sink_file",
+											"type": "Expression"
+										}
+									}
 								}
 							]
 						}
