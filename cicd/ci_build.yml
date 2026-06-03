@@ -20,3 +20,10 @@ steps:
     verbose: True
   displayName: 'Install npm package'
 
+# Validate
+- task: Npm@1
+  inputs:
+    command: 'custom'
+    workingDir: '$(Build.Repository.LocalPath)'
+    customCommand: 'run build validate $(Build.Repository.LocalPath)'
+  displayName: ''
