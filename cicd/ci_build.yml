@@ -20,12 +20,12 @@ steps:
     verbose: True
   displayName: 'Install npm package'
 
-# Validate ARM Template de ADF
+# Validate 
 - task: Npm@1
   inputs:
     command: 'custom'
     workingDir: '$(Build.Repository.LocalPath)'
-    customCommand: 'run build validate $(Build.Repository.LocalPath)/ /subscriptions/$(SubscriptionId)/resourceGroups/$(ResourceGroup)/providers/Microsoft.DataFactory/factories/$(DataFactory)'
+    customCommand: 'run build validate $(Build.Repository.LocalPath)/ /subscriptions/${{ parameters.SubscriptionId }}/resourceGroups/${{ parameters.ResourceGroup }}/providers/Microsoft.DataFactory/factories/${{ parameters.DataFactory }}'
   displayName: 'Validate'
 
 # Validate and then generate the ARM template
@@ -33,7 +33,7 @@ steps:
   inputs:
     command: 'custom'
     workingDir: '$(Build.Repository.LocalPath)'
-    customCommand: 'run build export $(Build.Repository.LocalPath)/ /subscriptions/$(SubscriptionId)/resourceGroups/$(ResourceGroup)/providers/Microsoft.DataFactory/factories/$(DataFactory) "ArmTemplate"'
+    customCommand: 'run build export $(Build.Repository.LocalPath)/ /subscriptions/${{ parameters.SubscriptionId }}/resourceGroups/${{ parameters.ResourceGroup }}/providers/Microsoft.DataFactory/factories/${{ parameters.DataFactory }} "ArmTemplate"'
   displayName: 'Validate and Generate ARM template'
 
 # Publish the artifacts (para que no se borre junto con esta maquina virtual)
