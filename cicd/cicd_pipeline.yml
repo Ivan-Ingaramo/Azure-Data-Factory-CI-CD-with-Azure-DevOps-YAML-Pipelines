@@ -11,7 +11,7 @@ stages:
 
 # Cargamos las variables de entorno que creamos en Library
   variables:
-  group: groupdev
+  - group: groupdev
 
 # Ejecutamos el job (archivo que creamos para la parte de CI)
 jobs:
