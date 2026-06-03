@@ -10,7 +10,7 @@ stages:
   displayName: "Build ARM Template"
 
 # Cargamos las variables de entorno que creamos en Library
-- variables:
+  variables:
   group: groupdev
 
 # Ejecutamos el job (archivo que creamos para la parte de CI)
