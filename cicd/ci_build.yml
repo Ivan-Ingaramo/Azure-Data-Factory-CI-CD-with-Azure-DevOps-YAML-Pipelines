@@ -34,7 +34,7 @@ steps:
     command: 'custom'
     workingDir: '$(Build.Repository.LocalPath)'
     customCommand: 'run build export $(Build.Repository.LocalPath)/ /subscriptions/$(SubscriptionId)/resourceGroups/$(ResourceGroup)/providers/Microsoft.DataFactory/factories/$(DataFactory) "ArmTemplate"'
-    displayName: 'Validate and Generate ARM template'
+  displayName: 'Validate and Generate ARM template'
 
 # Publish the artifacts (para que no se borre junto con esta maquina virtual)
 - task: PublishPipelineArtifact@1
