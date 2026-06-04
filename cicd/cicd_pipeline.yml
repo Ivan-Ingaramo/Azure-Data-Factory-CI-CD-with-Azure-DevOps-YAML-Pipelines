@@ -43,6 +43,7 @@ stages:
         DataFactory: $(DataFactory)
         SubscriptionId: $(SubscriptionId)
         ResourceGroup: $(ResourceGroup)
+        Environment: dev
 
 # DEPLOY TO QA
 - stage: DeployToQA
@@ -63,3 +64,4 @@ stages:
         DataFactory: $(DataFactory)
         SubscriptionId: $(SubscriptionId)
         ResourceGroup: $(ResourceGroup)
+        Environment: qa
