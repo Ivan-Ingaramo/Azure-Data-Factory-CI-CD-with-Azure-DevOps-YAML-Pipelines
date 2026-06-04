@@ -1,0 +1,68 @@
+# Se agrega en los parametros el service conector que usa el service principal para crear los recursos en Azure
+parameters:
+- name: AzureResourceManagerConnection
+- name: DataFactory
+  type: string
+- name: ResourceGroup
+  type: string
+- name: SubscriptionId
+  type: string
+
+# Es necesario primero descargar el Artifact que se genero en la ejecucion del ci_build.yml para continuar desde ahi
+steps:
+# Download Artifacts
+- task: DownloadPipelineArtifact@2
+  displayName: "Download The ADF Artifact"
+  inputs:
+    buildType: "current"
+    artifactName: "ARMTemplate" # Aca va el nombre del artefacto que le dimos en el ci_build export
+    targetpath: "$(Pipeline.Workspace)/ARMTemplate"
+    # Pipeline.Workspace es como la root folder del artefacto que se genero en el paso anterior en el pipeline, 
+    # parecido al path raiz que definimos en el ci_build.yml tipo Build...
+
+# Ahora hay que ejecutar el prepost script
+- task: AzurePowerShell@5
+  displayName: "Stop Current ADF Triggers"
+  inputs: 
+    azureSubscription: ${{ parameters.AzureResourceManagerConnection }} # Aca no hay que poner la subscription id 
+    pwsh: true
+    azurePowerShellVersion: "LatestVersion"
+    ScriptType: "FilePath"
+    ScriptPath: "$(Pipeline.Workspace)/ARMTemplate/PrePostDeploymentScript.ps1"
+    scriptArguments:
+      -ArmTemplate "$(Pipeline.Workspace)/ARMTemplate/ARMTemplateForFactory.json"
+      -ArmTemplateParameters $(Build.Repository.LocalPath)/cicd/ARMParams/${{ parameters.Environment }}.json
+      -ResourceGroupName ${{ parameters.ResourceGroup }}
+      -DataFactoryName ${{ parameters.DataFactory }}
+      -predeployment $true
+      -deleteDeployment $false
+
+- task: AzureResourceManagerTemplateDeployment@3
+  displayName: "Deploy ADF ARM Template"
+  inputs:
+    deploymentScope: 'Resource Group'
+    azureResourceManagerConnection: ${{ parameters.AzureResourceManagerConnection }}
+    subscriptionId: ${{ parameters.SubscriptionId }}
+    action: 'Create Or Update Resource Group'
+    resourceGroupName: ${{ parameters.ResourceGroup }}
+    location: 'canadacentral'
+    templateLocation: 'Linked artifact'
+    csmFile: '$(Pipeline.Workspace)/ARMTemplate/ARMTemplateForFactory.json' # Esto dice donde esta el ARMTemplate, el cual esta dentro del Artefacto
+    csmParametersFile: '$(Build.Repository.LocalPath)/cicd/ARMParams/${{ parameters.Environment }}.json' # Este dice donde esta el archivo de parametros, en nuestro repo
+    deploymentMode: 'Incremental' # Siempre elegir Incremental, el modo Complete puede eliminar recursos
+
+- task: AzurePowerShell@5
+  displayName: "Start ADF Triggers"
+  inputs:
+    azureSubscription: ${{ parameters.AzureResourceManagerConnection }}
+    pwsh: true
+    azurePowerShellVersion: "LatestVersion"
+    ScriptType: "FilePath"
+    ScriptPath: "$(Pipeline.Workspace)/ARMTemplate/PrePostDeploymentScript.ps1"
+    scriptArguments:
+      -ArmTemplate "$(Pipeline.Workspace)/ARMTemplate/ARMTemplateForFactory.json"
+      -ArmTemplateParameters $(Build.Repository.LocalPath)/cicd/ARMParams/${{ parameters.Environment }}.json
+      -ResourceGroupName ${{ parameters.ResourceGroup }}
+      -DataFactoryName ${{ parameters.DataFactory }}
+      -predeployment $false
+      -deleteDeployment $true
